@@ -1,0 +1,16 @@
+# Managed by Ansible - Reference Template
+# Destination: C:\ProgramData\Datadog\datadog.yaml
+
+api_key: {{ datadog_api_key }}
+site: {{ datadog_site | default('datadoghq.com') }}
+
+logs_enabled: true
+process_config:
+  enabled: "true"
+apm_config:
+  enabled: true
+
+tags:
+  - "os:windows"
+  - "env:{{ env_name | default('prod') }}"
+  - "cloud:{{ cloud_provider | default('on-prem') }}"

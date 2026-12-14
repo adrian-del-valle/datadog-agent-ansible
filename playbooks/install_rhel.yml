@@ -1,0 +1,62 @@
+---
+- name: Install and Configure Datadog Agent on RHEL Servers
+  hosts: rhel_onprem:rhel_ec2:rhel_azure
+  become: true
+  gather_facts: true
+  vars_files:
+    - ../inventories/group_vars/all.yml
+    - ../inventories/group_vars/vault.yml
+
+  pre_tasks:
+    - name: Verify target is RedHat / RHEL family
+      ansible.builtin.assert:
+        that:
+          - ansible_os_family == "RedHat"
+        fail_msg: "Host {{ inventory_hostname }} is not a RedHat-family Linux server."
+
+    - name: Ensure required base packages are present
+      ansible.builtin.dnf:
+        name:
+          - curl
+          - ca-certificates
+        state: present
+      when: ansible_distribution_major_version | int >= 8
+
+  roles:
+    - role: datadog.dd.agent
+      vars:
+        datadog_additional_groups:
+          - systemd-journal
+        datadog_checks:
+          systemd:
+            init_config:
+            instances:
+              - unit_names:
+                  - sshd.service
+                  - datadog-agent.service
+          system_logs:
+            logs:
+              - type: file
+                path: /var/log/messages
+                source: rhel
+                service: system
+              - type: file
+                path: /var/log/secure
+                source: rhel
+                service: auth
+
+  post_tasks:
+    - name: Ensure datadog-agent service is started and enabled
+      ansible.builtin.systemd:
+        name: datadog-agent
+        state: started
+        enabled: true
+
+    - name: Run datadog-agent status check
+      ansible.builtin.command: datadog-agent status
+      register: rhel_agent_status
+      changed_when: false
+
+    - name: Display Agent version summary
+      ansible.builtin.debug:
+        msg: "{{ (rhel_agent_status.stdout_lines | select('search', 'Agent [(]v')) | list }}"

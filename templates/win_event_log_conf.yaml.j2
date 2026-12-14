@@ -1,0 +1,20 @@
+# Destination: C:\ProgramData\Datadog\conf.d\win32_event_log.d\conf.yaml
+init_config:
+
+instances:
+  - tags:
+      - "source:windows_event_log"
+
+logs:
+  - type: windows_event
+    channel_path: Application
+    source: windows.application
+    service: windows
+  - type: windows_event
+    channel_path: System
+    source: windows.system
+    service: windows
+  - type: windows_event
+    channel_path: Security
+    source: windows.security
+    service: windows

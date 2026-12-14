@@ -1,0 +1,14 @@
+---
+ansible_connection: winrm
+ansible_port: 5986
+ansible_winrm_transport: ntlm
+ansible_winrm_server_cert_validation: ignore
+ansible_user: "{{ vault_winrm_user }}"
+ansible_password: "{{ vault_winrm_password }}"
+ansible_become: false
+
+datadog_config_ex:
+  tags:
+    - "cloud:azure"
+    - "platform:azure_vm"
+    - "os:windows"

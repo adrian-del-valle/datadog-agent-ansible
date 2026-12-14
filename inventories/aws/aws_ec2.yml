@@ -1,0 +1,40 @@
+---
+# Dynamic Inventory for AWS EC2 (Windows & RHEL)
+# Requires: amazon.aws collection + boto3 + AWS credentials (env vars, ~/.aws, or IAM role)
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - us-east-1
+  - us-west-2
+
+# Filter only running instances tagged for Datadog monitoring
+filters:
+  instance-state-name: running
+  "tag:Monitoring": "datadog"
+
+keyed_groups:
+  # Creates groups like: platform_windows, platform_red_hat_enterprise_linux
+  - key: platform_details | lower
+    prefix: platform
+    separator: "_"
+  # Creates groups based on EC2 'OS' tag: e.g., tag_os_rhel, tag_os_windows
+  - key: tags.OS | default('unknown') | lower
+    prefix: tag_os
+  # Creates groups based on Environment tag: e.g., env_prod, env_dev
+  - key: tags.Environment | default('dev') | lower
+    prefix: env
+
+# Automatically map into playbook groups
+groups:
+  windows_ec2: "platform | default('') == 'windows'"
+  rhel_ec2: "platform | default('') != 'windows'"
+
+hostnames:
+  - tag:Name
+  - private-ip-address
+
+compose:
+  # Use private IP by default (recommended for VPN/DirectConnect/SSM)
+  ansible_host: private_ip_address
+  # Uncomment below if connecting over AWS SSM instead of SSH/WinRM:
+  # ansible_host: instance_id
