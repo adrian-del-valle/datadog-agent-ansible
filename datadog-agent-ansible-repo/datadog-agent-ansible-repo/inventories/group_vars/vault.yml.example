@@ -1,0 +1,17 @@
+---
+# Copy to inventories/group_vars/vault.yml and encrypt with:
+#   ansible-vault encrypt inventories/group_vars/vault.yml
+# NEVER commit unencrypted secrets to GitHub!
+
+vault_datadog_api_key: "REPLACE_WITH_YOUR_32_CHAR_DATADOG_API_KEY"
+
+# Windows WinRM / Domain Credentials
+vault_winrm_user: "ansible_svc"
+vault_winrm_password: "REPLACE_WITH_STRONG_WINRM_PASSWORD"
+
+# Optional: Custom Windows ddagentuser password (required on AD Domain Controllers)
+vault_ddagentuser_password: "REPLACE_WITH_STRONG_DDAGENT_PASSWORD"
+
+# Optional: RHEL SSH password / sudo password if not using passwordless sudo + SSH keys
+vault_rhel_ssh_user: "ansible"
+vault_rhel_become_password: ""

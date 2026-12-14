@@ -1,0 +1,6 @@
+---
+- name: Deploy Datadog Agent on All Windows Servers (On-Prem, EC2, Azure)
+  ansible.builtin.import_playbook: install_windows.yml
+
+- name: Deploy Datadog Agent on All RHEL Servers (On-Prem, EC2, Azure)
+  ansible.builtin.import_playbook: install_rhel.yml

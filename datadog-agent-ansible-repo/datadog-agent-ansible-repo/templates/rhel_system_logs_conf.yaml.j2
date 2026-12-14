@@ -1,0 +1,10 @@
+# Destination: /etc/datadog-agent/conf.d/system_logs.d/conf.yaml
+logs:
+  - type: file
+    path: /var/log/messages
+    source: rhel
+    service: system
+  - type: file
+    path: /var/log/secure
+    source: rhel
+    service: auth

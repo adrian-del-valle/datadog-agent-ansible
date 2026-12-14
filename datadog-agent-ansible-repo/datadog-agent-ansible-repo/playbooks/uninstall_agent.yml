@@ -1,0 +1,32 @@
+---
+- name: Uninstall Datadog Agent on Windows Hosts
+  hosts: windows_onprem:windows_ec2:windows_azure
+  gather_facts: false
+  tasks:
+    - name: Uninstall Datadog Agent MSI package
+      ansible.windows.win_package:
+        name: "Datadog Agent"
+        product_id: "{*}"
+        state: absent
+      ignore_errors: true
+
+    - name: Stop and remove service if remaining
+      ansible.windows.win_service:
+        name: datadogagent
+        state: absent
+
+- name: Uninstall Datadog Agent on RHEL Hosts
+  hosts: rhel_onprem:rhel_ec2:rhel_azure
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Stop datadog-agent service
+      ansible.builtin.systemd:
+        name: datadog-agent
+        state: stopped
+      ignore_errors: true
+
+    - name: Remove datadog-agent package
+      ansible.builtin.dnf:
+        name: datadog-agent
+        state: absent
